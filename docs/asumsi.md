@@ -36,3 +36,17 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: `DendaProgresif.hitung`.
 - Tes yang membuktikan: `Minggu05AbstraksiTest.dendaProgresifMemenuhiSyaratMinimal`.
 
+## A-03: DIAJUKAN dan kuota laptop
+- Pertanyaan: apakah peminjaman berstatus DIAJUKAN dihitung dalam kuota laptop?
+- Keputusan: tidak. Kuota hanya menghitung status DISETUJUI dan DIPINJAM.
+- Alasan: kuota membatasi laptop yang benar-benar sudah dipegang peminjam. Pengajuan yang belum disetujui belum tentu diberikan, jadi tidak adil jika langsung memakan kuota. Pengajuan tetap menempati jadwal agar aset tidak diajukan dua kali.
+- Dampak ke kode: `JadwalPeminjaman.laptopAktifPeminjam`.
+- Tes yang membuktikan: `KeputusanJadwalTest.diajukanTidakDihitungDalamKuotaLaptop` dan `KeputusanJadwalTest.diajukanMasihMenempatiJadwal`.
+
+## A-04: status akhir dan jadwal
+- Pertanyaan: apakah DITOLAK atau DIBATALKAN masih menempati jadwal?
+- Keputusan: tidak. Saya juga tidak menghitung DIKEMBALIKAN sebagai penempati jadwal.
+- Alasan: ketiganya sudah berakhir, sehingga aset tidak lagi dipakai dan slot waktunya boleh dipakai pengajuan baru.
+- Dampak ke kode: `JadwalPeminjaman.bentrok` melewati peminjaman yang tidak lagi menempati jadwal.
+- Tes yang membuktikan: `KeputusanJadwalTest.ditolakDanDibatalkanTidakMenempatiJadwal` dan `KeputusanJadwalTest.dikembalikanTidakMenempatiJadwal`.
+

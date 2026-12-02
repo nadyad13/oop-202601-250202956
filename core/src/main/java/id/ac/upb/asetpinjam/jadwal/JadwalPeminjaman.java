@@ -1,11 +1,16 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.Laptop;
 import id.ac.upb.asetpinjam.model.Peminjaman;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -15,6 +20,10 @@ import java.util.stream.Collectors;
  * tambah() DISEDIAKAN dan sengaja TIDAK memeriksa apa pun.
  */
 public class JadwalPeminjaman {
+
+    /** Status akhir yang tidak lagi menempati jadwal (docs/asumsi.md A-04). */
+    private static final Set<StatusPeminjaman> STATUS_AKHIR = Set.of(
+            StatusPeminjaman.DITOLAK, StatusPeminjaman.DIBATALKAN, StatusPeminjaman.DIKEMBALIKAN);
 
     private final List<Peminjaman> daftar = new ArrayList<>();
     private final int kuotaLaptop;
@@ -47,7 +56,16 @@ public class JadwalPeminjaman {
         }
         String kodeAset = baru.getAset().getKode();
         return daftar.stream()
+                .filter(JadwalPeminjaman::menempatiJadwal)
                 .anyMatch(lama -> lama.getAset().getKode().equals(kodeAset) && tumpangTindih(lama, baru));
+    }
+
+    /**
+     * Peminjaman yang sudah selesai (DITOLAK, DIBATALKAN, DIKEMBALIKAN) tidak lagi
+     * menempati jadwal, sehingga tidak boleh menghalangi pengajuan baru pada aset yang sama.
+     */
+    private static boolean menempatiJadwal(Peminjaman p) {
+        return !STATUS_AKHIR.contains(p.getStatus());
     }
 
     /** Dua rentang [mulai, selesai) tumpang tindih jika saling memotong, bukan hanya bersentuhan. */
@@ -76,11 +94,27 @@ public class JadwalPeminjaman {
     }
 
     /**
-     * TODO minggu 9: periksa lalu tambahkan.
-     * Bentrok: PeminjamanBentrokException. Peminjam sudah memegang {@link #kuotaLaptop()} laptop yang
-     * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
+     * Periksa lalu tambahkan. Bentrok: {@link PeminjamanBentrokException}. Peminjam sudah memegang
+     * {@link #kuotaLaptop()} laptop aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi:
+     * {@link KuotaHabisException}. Daftar tidak berubah bila pengajuan ditolak.
      */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(baru.getAset().getKode());
+        }
+        if (baru.getAset() instanceof Laptop && laptopAktifPeminjam(baru) >= kuotaLaptop) {
+            throw new KuotaHabisException(baru.getPeminjam().id(), kuotaLaptop);
+        }
+        daftar.add(baru);
+    }
+
+    /** Jumlah laptop aktif milik peminjam yang sama; DIAJUKAN tidak dihitung (docs/asumsi.md A-03). */
+    private long laptopAktifPeminjam(Peminjaman baru) {
+        return daftar.stream()
+                .filter(p -> p.getAset() instanceof Laptop)
+                .filter(p -> p.getPeminjam().id().equals(baru.getPeminjam().id()))
+                .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI
+                        || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                .count();
     }
 }

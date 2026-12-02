@@ -1,6 +1,11 @@
 package id.ac.upb.asetpinjam.model;
 
+import id.ac.upb.asetpinjam.exception.StatusTidakSahException;
 import java.time.LocalDateTime;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Satu pengajuan peminjaman aset oleh seorang peminjam pada rentang waktu tertentu.
@@ -58,11 +63,33 @@ public class Peminjaman {
         this.status = status;
     }
 
+    /** Peta perpindahan status yang sah menurut docs/aturan-bisnis.md. */
+    private static final Map<StatusPeminjaman, Set<StatusPeminjaman>> PERPINDAHAN_SAH =
+            new EnumMap<>(StatusPeminjaman.class);
+
+    static {
+        PERPINDAHAN_SAH.put(StatusPeminjaman.DIAJUKAN,
+                EnumSet.of(StatusPeminjaman.DISETUJUI, StatusPeminjaman.DITOLAK));
+        PERPINDAHAN_SAH.put(StatusPeminjaman.DISETUJUI,
+                EnumSet.of(StatusPeminjaman.DIPINJAM, StatusPeminjaman.DIBATALKAN));
+        PERPINDAHAN_SAH.put(StatusPeminjaman.DIPINJAM,
+                EnumSet.of(StatusPeminjaman.DIKEMBALIKAN, StatusPeminjaman.TERLAMBAT));
+        PERPINDAHAN_SAH.put(StatusPeminjaman.TERLAMBAT,
+                EnumSet.of(StatusPeminjaman.DIKEMBALIKAN));
+        PERPINDAHAN_SAH.put(StatusPeminjaman.DITOLAK, EnumSet.noneOf(StatusPeminjaman.class));
+        PERPINDAHAN_SAH.put(StatusPeminjaman.DIBATALKAN, EnumSet.noneOf(StatusPeminjaman.class));
+        PERPINDAHAN_SAH.put(StatusPeminjaman.DIKEMBALIKAN, EnumSet.noneOf(StatusPeminjaman.class));
+    }
+
     /**
-     * TODO minggu 9: pindahkan ke status baru hanya jika perpindahan sah menurut
-     * docs/aturan-bisnis.md. Jika tidak sah, lempar StatusTidakSahException (dengan pesan jelas).
+     * Pindahkan ke status baru hanya jika perpindahan sah. Jika tidak sah, lempar
+     * {@link StatusTidakSahException} dan status lama tidak berubah.
      */
     public void ubahStatus(StatusPeminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: Peminjaman.ubahStatus");
+        Set<StatusPeminjaman> tujuanSah = PERPINDAHAN_SAH.getOrDefault(status, Set.of());
+        if (baru == null || !tujuanSah.contains(baru)) {
+            throw new StatusTidakSahException(status, baru);
+        }
+        status = baru;
     }
 }
