@@ -50,3 +50,10 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Dampak ke kode: `JadwalPeminjaman.bentrok` melewati peminjaman yang tidak lagi menempati jadwal.
 - Tes yang membuktikan: `KeputusanJadwalTest.ditolakDanDibatalkanTidakMenempatiJadwal` dan `KeputusanJadwalTest.dikembalikanTidakMenempatiJadwal`.
 
+
+## A-05: pemetaan hierarki aset ke satu tabel
+- Pertanyaan: bagaimana Ruang, Laptop, dan Alat Lab disimpan ke database?
+- Keputusan: satu tabel `aset` dengan kolom umum plus kolom khusus jenis yang boleh NULL.
+- Alasan: mengikuti skema yang disediakan, query tetap sederhana, dan pembuatan objek tetap lewat `AsetFactory`.
+- Dampak ke kode: `JdbcAsetDAO` mengisi `kapasitas` untuk Ruang, `spesifikasi` dan `nomor_inventaris` untuk Laptop, serta `laboratorium` dan `tingkat_risiko` untuk Alat Lab, lalu mengosongkan kolom jenis lain.
+- Tes yang membuktikan: `Minggu11DaoTest.simpanLaluCariRuang` dan `Minggu11DaoTest.simpanLaluCariLaptop`.
