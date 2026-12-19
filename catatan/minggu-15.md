@@ -7,7 +7,6 @@ Saya menambah dokumentasi cara menjalankan aplikasi di README, JavaDoc pada kela
 Dokumentasi memakai bahasa Indonesia dan contoh perintah PowerShell serta Bash. OpenAPI memakai `springdoc` yang sudah ada, tanpa menambah dependensi baru. Saya tidak mengubah logika bisnis atau kontrak dosen; perubahan hanya dokumentasi dan anotasi.
 
 ## Kendala
-## Kendala
 Kendala yang saya hadapi adalah memahami bagian dokumentasi yang perlu ditambahkan dan menyesuaikannya dengan struktur proyek yang sudah ada. Saya juga perlu memastikan penjelasan pada README, JavaDoc, dan anotasi OpenAPI sesuai dengan fungsi masing-masing serta tidak mengubah logika program.
 
 ## Penggunaan AI
