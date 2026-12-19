@@ -23,7 +23,13 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
-/** Satu tempat orkestrasi aturan peminjaman; controller hanya memanggil metode di sini. */
+/**
+ * Orkestrasi aturan peminjaman: controller hanya memanggil metode di kelas ini.
+ *
+ * <p>Service memeriksa ketersediaan aset, batas durasi ruang, bentrok, kuota laptop, dan aturan
+ * status. Denda dihitung melalui {@link LayananDenda}, sedangkan jadwal diisi ulang dari repository
+ * saat aplikasi dimulai.
+ */
 @Service
 public class PeminjamanService {
 

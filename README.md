@@ -24,6 +24,89 @@ bash scripts/uji.sh       # jalankan tes minggu 1 sampai minggu aktif
 
 `minggu-aktif.txt` diatur dosen dan ikut terbarui lewat `upstream`. Tes minggu yang belum aktif tidak dijalankan.
 
+## Cara menjalankan aplikasi
+
+### Prasyarat
+
+- JDK 21
+- Maven 3.9+
+- Docker Desktop (opsional, untuk menjalankan API + PostgreSQL dengan mudah)
+
+### Menjalankan tes
+
+```bash
+# Linux/macOS/Git Bash
+bash scripts/uji.sh
+
+# Windows PowerShell
+.\scripts\uji.ps1
+```
+
+Skrip hanya menjalankan tes sampai minggu yang tercatat di `minggu-aktif.txt`.
+
+### Menjalankan API (mode memori, tanpa database)
+
+Mode default memakai repository in-memory. Cocok untuk mencoba endpoint cepat tanpa PostgreSQL.
+
+```bash
+# dari root proyek
+mvn -q install -DskipTests   # pasang modul core ke ~/.m2 bila belum ada
+mvn -pl api spring-boot:run
+```
+
+API berjalan di `http://localhost:8080`.
+
+### Menjalankan API + PostgreSQL dengan Docker Compose
+
+Ini cara paling mudah untuk mode JDBC.
+
+1. Salin `.env.example` menjadi `.env`, lalu isi `DB_PASSWORD`.
+2. Jalankan:
+
+```bash
+docker compose up --build
+```
+
+Perintah ini menyalakan PostgreSQL, memuat `sql/schema.sql` dan `sql/seed.sql`, lalu menjalankan API dengan profil `jdbc`.
+
+### Menjalankan API dengan profil JDBC secara lokal
+
+1. Jalankan PostgreSQL lokal dan siapkan database `asetpinjam`.
+2. Atur variabel lingkungan `DB_URL`, `DB_USER`, dan `DB_PASSWORD` (lihat `.env.example`).
+3. Jalankan:
+
+```bash
+# Linux/macOS/Git Bash
+export SPRING_PROFILES_ACTIVE=jdbc
+mvn -pl api spring-boot:run
+
+# Windows PowerShell
+$env:SPRING_PROFILES_ACTIVE="jdbc"
+mvn -pl api spring-boot:run
+```
+
+Jika `mvn -pl api spring-boot:run` gagal mencari `asetpinjam-core`, jalankan `mvn -q install -DskipTests` dari root proyek lebih dulu.
+
+### Dokumentasi API (OpenAPI/Swagger)
+
+Saat aplikasi berjalan, dokumentasi tersedia di:
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+### Contoh endpoint utama
+
+- `POST /api/aset` - membuat aset
+- `GET /api/aset` - daftar aset
+- `GET /api/aset/{kode}` - detail aset
+- `PATCH /api/aset/{kode}` - ubah aset
+- `DELETE /api/aset/{kode}` - hapus aset
+- `POST /api/peminjaman` - ajukan peminjaman
+- `POST /api/peminjaman/{id}/setujui|tolak|batalkan|pinjam|terlambat|kembalikan` - ubah status peminjaman
+- `GET /api/laporan/aset-per-jenis` - laporan aset per jenis
+- `GET /api/laporan/peminjaman-per-jenis` - laporan peminjaman per jenis
+- `GET /api/laporan/peminjaman-per-periode?dari=...&sampai=...` - laporan peminjaman per periode
+
 ## Panduan lengkap dari nol
 
 Jika Anda membutuhkan panduan langkah demi langkah mulai dari instalasi JDK 21, Maven, Git, Docker, PostgreSQL, JDBC, Spring Boot, hingga persiapan UAS, buka **[docs/panduan/README.md](docs/panduan/README.md)**. Seluruh proyek ini dikerjakan secara **individu** dari awal hingga akhir (bukan tugas kelompok).
