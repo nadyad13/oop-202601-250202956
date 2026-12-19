@@ -7,8 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Minggu 12: logika aplikasi di antara controller dan repository.
- * Gunakan AsetFactory dari modul core untuk membuat objek aset (jangan membuat sendiri per jenis di sini).
+ * Logika aplikasi untuk CRUD aset di antara controller dan repository.
+ *
+ * <p>Objek aset dibuat melalui {@link AsetFactory} dari modul core. Penulisan perubahan
+ * memakai {@link AsetPenulis} agar kontrak {@link AsetRepository} tetap utuh.
  */
 @Service
 public class AsetService {
@@ -28,8 +30,12 @@ public class AsetService {
     }
 
     /**
-     * TODO minggu 12: buat aset dari permintaan lalu simpan.
-     * Minggu 13: kode yang sudah ada melempar AsetSudahAdaException.
+     * Membuat aset dari badan permintaan lalu menyimpannya melalui repository.
+     * Atribut yang bergantung pada jenis disiapkan oleh {@link AsetFactory}.
+     * Kode yang sudah terdaftar menimbulkan {@link AsetSudahAdaException}.
+     *
+     * @param permintaan data aset baru yang sudah divalidasi oleh controller
+     * @return representasi JSON dari aset yang tersimpan
      */
     public AsetResponse buat(AsetRequest permintaan) {
         Aset aset = dariPermintaan(permintaan);
@@ -40,14 +46,24 @@ public class AsetService {
         return AsetResponse.dari(aset);
     }
 
-    /** TODO minggu 12: tidak ketemu melempar AsetTidakDitemukanException. */
+    /**
+     * Mencari aset berdasarkan kode.
+     *
+     * @param kode kode aset yang dicari
+     * @return data aset yang ditemukan
+     * @throws AsetTidakDitemukanException bila kode tidak ada di repository
+     */
     public AsetResponse cari(String kode) {
         Aset aset = repository.cariByKode(kode)
                 .orElseThrow(() -> new AsetTidakDitemukanException(kode));
         return AsetResponse.dari(aset);
     }
 
-    /** TODO minggu 12. */
+    /**
+     * Mengembalikan seluruh aset yang tersimpan dalam bentuk respons API.
+     *
+     * @return daftar aset; kosong bila repository belum berisi aset
+     */
     public List<AsetResponse> semua() {
         return repository.semua().stream().map(AsetResponse::dari).toList();
     }
@@ -67,7 +83,12 @@ public class AsetService {
         return AsetResponse.dari(aset);
     }
 
-    /** TODO minggu 12: tidak ketemu melempar AsetTidakDitemukanException. */
+    /**
+     * Menghapus aset berdasarkan kode.
+     *
+     * @param kode kode aset yang akan dihapus
+     * @throws AsetTidakDitemukanException bila tidak ada aset dengan kode tersebut
+     */
     public void hapus(String kode) {
         if (!repository.hapus(kode)) {
             throw new AsetTidakDitemukanException(kode);
